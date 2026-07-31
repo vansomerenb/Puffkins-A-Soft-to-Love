@@ -32,13 +32,57 @@ export type MiniGameId =
   | 'memory-match'
   | 'rhythm-jam';
 
+/** Fashion / makeup layering slots */
 export type FashionSlot =
   | 'hat'
   | 'glasses'
   | 'outfit'
   | 'accessory'
   | 'facePaint'
-  | 'colorVariant';
+  | 'colorVariant'
+  | 'eyeshadow'
+  | 'eyeliner'
+  | 'blush'
+  | 'lipstick';
+
+export type AnimalArchetype =
+  | 'bunny'
+  | 'cat'
+  | 'fox'
+  | 'bear'
+  | 'puppy'
+  | 'owl'
+  | 'raccoon'
+  | 'lamb';
+
+export type BodyShape = 'round' | 'oval' | 'plush' | 'petite' | 'fluffy';
+export type EarStyle =
+  | 'round'
+  | 'pointy'
+  | 'floppy'
+  | 'tuft'
+  | 'tall'
+  | 'cat'
+  | 'fox'
+  | 'bear';
+export type TailStyle =
+  | 'fluffball'
+  | 'bunny'
+  | 'cat'
+  | 'fox'
+  | 'puff'
+  | 'short'
+  | 'none';
+export type PatternStyle =
+  | 'solid'
+  | 'spots'
+  | 'stripes'
+  | 'hearts'
+  | 'stars'
+  | 'patches'
+  | 'mask'
+  | 'freckles';
+export type EyeShape = 'round' | 'almond' | 'sparkle' | 'doe';
 
 export interface Needs {
   hunger: number; // 0–100
@@ -53,6 +97,10 @@ export interface FashionLoadout {
   accessory?: string;
   facePaint?: string;
   colorVariant?: string;
+  eyeshadow?: string;
+  eyeliner?: string;
+  blush?: string;
+  lipstick?: string;
 }
 
 export interface CompanionDef {
@@ -70,12 +118,20 @@ export interface PuffkinSpecies {
   baseColor: string;
   secondaryColor: string;
   accentColor: string;
-  earStyle: 'round' | 'pointy' | 'floppy' | 'tuft';
-  pattern: 'solid' | 'spots' | 'stripes' | 'hearts' | 'stars';
+  earStyle: EarStyle;
+  pattern: PatternStyle;
   eyeColor: string;
   personality: string;
   companionId?: string;
   unlockHint?: string;
+  /** Soft animal vibe while remaining cute & stylized */
+  animal: AnimalArchetype;
+  bodyShape: BodyShape;
+  tailStyle: TailStyle;
+  eyeShape: EyeShape;
+  /** Optional belly / muzzle patch color */
+  bellyColor?: string;
+  markingColor?: string;
 }
 
 /** Live instance owned by the player */
@@ -89,8 +145,9 @@ export interface PuffkinInstance {
   companionId?: string;
   hatchProgress: number; // 0–100 for eggs
   growthPoints: number; // babies → adult
-  x: number; // room position 0–100
-  y: number;
+  x: number; // room position 0–100 (percent of world)
+  y: number; // 0–100 depth / floor position
+  facing: 1 | -1;
   bornAt: number;
   lastCaredAt: number;
   isFavorite: boolean;
@@ -117,6 +174,8 @@ export interface FashionItem {
   preview: string; // emoji or color hint
   colors: string[];
   unlocked: boolean;
+  /** Makeup intensity 0–1 for live preview */
+  intensity?: number;
 }
 
 export interface FoodItem {
@@ -145,6 +204,7 @@ export interface AreaDef {
   unlockCost: number;
   bgGradient: string;
   accent: string;
+  theme: 'cozy' | 'beach' | 'garden' | 'candy' | 'cafe' | 'night' | 'play';
 }
 
 export interface DailyRewardState {
@@ -185,7 +245,7 @@ export interface GameState {
 
 export interface Particle {
   id: string;
-  type: 'heart' | 'sparkle' | 'star' | 'confetti' | 'bubble' | 'coin';
+  type: 'heart' | 'sparkle' | 'star' | 'confetti' | 'bubble' | 'coin' | 'paw' | 'glow';
   x: number;
   y: number;
   vx: number;

@@ -130,6 +130,9 @@ export function CollectionBook() {
                     {RARITY_LABELS[detail.rarity]}
                   </p>
                   <p style={{ fontWeight: 700 }}>{detail.personality}</p>
+                  <p style={{ fontWeight: 800, color: 'var(--ink-soft)', textTransform: 'capitalize' }}>
+                    Soft {detail.animal}-like · {detail.bodyShape} body · {detail.earStyle} ears
+                  </p>
                   {companion && (
                     <p style={{ fontWeight: 800 }}>
                       Companion: {companion.emoji} {companion.name}

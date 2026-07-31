@@ -1,21 +1,31 @@
 # Puffkins – A Soft to Love
 
 A premium, kid-friendly virtual pet care game for **iPad** (and any modern browser).  
-Hatch soft friends, care for them, dress them up, merge them into new eggs, explore cozy places, and play mini-games.
+Hatch soft friends, care for them, dress them up with full makeup, merge them into new eggs, **walk around vibrant rooms**, and play mini-games.
 
 Designed for ages **4–10**: pastel, joyful, calm, and 100% original art/characters/branding.
 
-## Features (vertical slice)
+## What’s new (major overhaul)
+
+| Area | Upgrade |
+|------|---------|
+| **Characters** | Animal-like detail (bunny, cat, fox, bear, puppy, owl…), fur volume, eyelids/lashes, blinking, animated tails, ear twitches, breathing idle |
+| **Exploration** | Free walk around rooms · tap floor to move · pinch + button zoom · soft camera limits |
+| **Makeup salon** | Eyeshadow, eyeliner, blush, lipstick, face paint — layered live preview |
+| **Environments** | Cozy nest, beach, magical garden, candy shop, bubble tea café, starry night, cat playground — interactive props & particles |
+| **Juice** | Stronger particles (hearts, sparkles, paws, glow), premium UI polish |
+
+## Features
 
 | System | What’s included |
 |--------|------------------|
 | **Hatch & grow** | Eggs → babies → adults with care-based growth |
 | **Merge Machine** | Two adults → magical new egg |
 | **Care** | Hunger, happiness, energy · feed, play, clean, pet |
-| **Fashion Salon** | Hats, glasses, outfits, accessories, face paint, colors |
+| **Glam Salon** | Hats, glasses, outfits, accessories, full makeup, fur colors |
 | **Collection book** | 16 unique Puffkins · Common → Legendary |
 | **Companions** | Tiny followers for many species |
-| **World** | Cozy Nest + Beach, Garden, Toy Shop, Café, Observatory, Cat Playground |
+| **World** | Free-explore rooms with depth, lighting, clickable props |
 | **Mini-games** | Cookie Hopper, Balloon Fly, Ball Toss, Bubble Pop, Memory Match, Rhythm Jam |
 | **Progression** | Coins, Stars, daily rewards, gift boxes, area unlocks |
 | **Save** | LocalStorage progress |
@@ -33,8 +43,6 @@ Designed for ages **4–10**: pastel, joyful, calm, and 100% original art/charac
 2. Tap **Share** → **Add to Home Screen**  
 3. Open **Puffkins** from your home screen (full-screen PWA)
 
-Live site is served from the `gh-pages` branch (GitHub Pages).
-
 ## Quick start (local)
 
 ```bash
@@ -48,37 +56,35 @@ Open `http://localhost:5173` in Safari or Chrome.
 Production build:
 
 ```bash
-# Local preview
 npm run build && npm run preview
-
-# Same flags as GitHub Pages
-GITHUB_PAGES=true npm run build
 ```
 
 ## Controls (touch-first)
 
 - **Tap pets** to select & snuggle  
+- **Tap the floor / room** to walk the selected Puffkin  
+- **Pinch** or use **+/−** buttons to zoom  
 - **Tap eggs** repeatedly to hatch  
-- **Big buttons** for feed / dress / merge / games  
+- **Tap background props** (plants, stars, shells…) for sparkles  
 - **Bottom nav**: Home · Merge · Care · Dress · Book · Play  
-
-Almost no reading required for the core loop.
 
 ## Project structure
 
 ```
 src/
   types/          # Shared TypeScript models
-  data/           # Species, fashion, foods, toys, areas
-  store/          # Zustand game state + actions
+  data/           # Species, fashion/makeup, foods, toys, areas
+  store/          # Zustand game state + actions (incl. movePet)
   systems/        # Save, audio, merge logic
+  hooks/          # useExploreCamera (pan/zoom)
   components/
-    pet/          # SVG Puffkin + egg sprites
+    pet/          # Premium SVG Puffkin + egg sprites
+    world/        # ExploreStage + RoomEnvironment themes
     ui/           # Currency, needs, particles, nav, toast
     screens/      # Rooms, salon, collection, onboarding…
     minigames/    # Six polished mini-games
   App.tsx         # Screen router + loops
-  index.css       # Full pastel design system
+  index.css       # Full pastel design system + env/explore styles
 ```
 
 ## Design principles
@@ -86,7 +92,7 @@ src/
 - **Delight first** — hearts, sparkles, bounce, soft sounds on every action  
 - **Never scary** — neglect only gently lowers meters  
 - **Kid-safe** — no external links, chat, ads, or accounts  
-- **Performance** — CSS/SVG + requestAnimationFrame particles; light enough for iPad Safari  
+- **Performance** — CSS/SVG + throttled idle anims; light enough for iPad Safari  
 
 ## Tech stack
 

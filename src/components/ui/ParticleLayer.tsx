@@ -9,6 +9,8 @@ const ICONS: Record<string, string> = {
   confetti: '🎊',
   bubble: '🫧',
   coin: '🪙',
+  paw: '🐾',
+  glow: '✦',
 };
 
 export function ParticleLayer() {
@@ -49,7 +51,7 @@ export function ParticleLayer() {
               fontSize: p.size,
               color: p.color,
               filter:
-                p.type === 'sparkle' || p.type === 'star'
+                p.type === 'sparkle' || p.type === 'star' || p.type === 'glow'
                   ? `drop-shadow(0 0 ${4 + p.life * 6}px ${p.color})`
                   : undefined,
             }}

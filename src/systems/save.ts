@@ -26,6 +26,13 @@ export function createDefaultState(): GameState {
       'face-blush',
       'face-freckles',
       'color-mint',
+      'blush-rosy',
+      'blush-peach',
+      'shadow-pink',
+      'shadow-mint',
+      'liner-soft',
+      'lip-rose',
+      'lip-coral',
     ],
     savedOutfits: [],
     inventory: {
@@ -71,9 +78,21 @@ export function loadGame(): GameState {
     if (!parsed || typeof parsed !== 'object') return createDefaultState();
     // Merge with defaults so new fields appear after updates
     const defaults = createDefaultState();
+    // Migrate pets: ensure facing + sensible room coords
+    const pets = (parsed.pets ?? []).map((p) => ({
+      ...p,
+      facing: p.facing === -1 || p.facing === 1 ? p.facing : (1 as const),
+      x: typeof p.x === 'number' ? p.x : 40 + Math.random() * 20,
+      y: typeof p.y === 'number' && p.y >= 30 ? p.y : 55 + Math.random() * 20,
+      fashion: p.fashion ?? {},
+    }));
     return {
       ...defaults,
       ...parsed,
+      pets,
+      unlockedFashion: [
+        ...new Set([...(defaults.unlockedFashion ?? []), ...(parsed.unlockedFashion ?? [])]),
+      ],
       settings: { ...defaults.settings, ...parsed.settings },
       inventory: {
         food: { ...defaults.inventory.food, ...parsed.inventory?.food },

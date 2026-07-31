@@ -60,6 +60,7 @@ interface Actions {
   playWithPet: (petId: string, toyId: string) => void;
   cleanPet: (petId: string) => void;
   petPet: (petId: string) => void;
+  movePet: (petId: string, x: number, y: number) => void;
   tickNeeds: () => void;
   // Fashion
   applyFashion: (petId: string, slot: keyof FashionLoadout, itemId: string | undefined) => void;
@@ -226,7 +227,11 @@ export const useGameStore = create<Store>((set, get) => ({
               ? ['#A8D8EA', '#B8E0D2', '#E8F4FD', '#D4F1F9']
               : type === 'confetti'
                 ? ['#FF9AA2', '#A8E6CF', '#FFEAA7', '#C9A0DC', '#7EC8E3', '#FFDAC1', '#FF8FAB']
-                : [color, '#FFF', '#FFE4EC', '#E8DAEF'];
+                : type === 'paw'
+                  ? ['#FFB6C1', '#E8B4D4', '#FFDAC1', '#FFF']
+                  : type === 'glow'
+                    ? ['#FFF8DC', '#FFE566', '#FFD93D', '#FFF']
+                    : [color, '#FFF', '#FFE4EC', '#E8DAEF'];
     const parts = Array.from({ length: count }, () =>
       newParticle(type, x + (Math.random() - 0.5) * 8, y + (Math.random() - 0.5) * 6, colors[Math.floor(Math.random() * colors.length)]),
     );
@@ -318,8 +323,9 @@ export const useGameStore = create<Store>((set, get) => ({
       companionId: species.companionId,
       hatchProgress: 100,
       growthPoints: 0,
-      x: egg.x,
-      y: egg.y,
+      x: egg.x || 40 + Math.random() * 20,
+      y: egg.y || 55 + Math.random() * 15,
+      facing: 1,
       bornAt: Date.now(),
       lastCaredAt: Date.now(),
       isFavorite: false,
@@ -519,6 +525,30 @@ export const useGameStore = create<Store>((set, get) => ({
     audio.play('soft');
     get().spawnParticles('heart', 50, 40, 7);
     get().spawnParticles('sparkle', 48, 38, 4);
+    get().persist();
+  },
+
+  movePet: (petId, x, y) => {
+    const cx = clamp(x, 6, 94);
+    const cy = clamp(y, 36, 90);
+    set((s) => ({
+      pets: s.pets.map((p) => {
+        if (p.instanceId !== petId) return p;
+        const facing: 1 | -1 = cx >= p.x ? 1 : -1;
+        return {
+          ...p,
+          x: cx,
+          y: cy,
+          facing,
+          needs: {
+            ...p.needs,
+            happiness: clamp(p.needs.happiness + 2),
+            energy: clamp(p.needs.energy - 0.5),
+          },
+        };
+      }),
+      selectedPetId: petId,
+    }));
     get().persist();
   },
 

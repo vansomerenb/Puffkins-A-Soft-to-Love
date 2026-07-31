@@ -54,11 +54,21 @@ export function TitleScreen() {
           <PuffkinSprite speciesId="cloudpuff" size={96} bounce />
           <PuffkinSprite
             speciesId="berrywisp"
-            size={112}
+            size={118}
             bounce
-            fashion={{ hat: 'hat-bow', facePaint: 'face-blush' }}
+            fashion={{
+              hat: 'hat-bow',
+              blush: 'blush-rosy',
+              eyeshadow: 'shadow-pink',
+              lipstick: 'lip-rose',
+            }}
           />
-          <PuffkinSprite speciesId="mintmallow" size={96} bounce />
+          <PuffkinSprite
+            speciesId="honeydrop"
+            size={96}
+            bounce
+            fashion={{ hat: 'hat-flower', eyeliner: 'liner-cat' }}
+          />
         </div>
         <h1 className="logo-title big">Puffkins</h1>
         <p className="logo-tagline big">A Soft to Love</p>

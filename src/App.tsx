@@ -54,8 +54,13 @@ export default function App() {
   }, [settings.colorBlindMode, settings.reducedMotion, settings.muted]);
 
   useEffect(() => {
+    // Allow pinch-zoom inside explore viewport; block elsewhere to reduce browser chrome zoom
     const prevent = (e: TouchEvent) => {
-      if (e.touches.length > 1) e.preventDefault();
+      if (e.touches.length > 1) {
+        const t = e.target as HTMLElement | null;
+        if (t?.closest?.('.explore-viewport')) return;
+        e.preventDefault();
+      }
     };
     document.addEventListener('touchmove', prevent, { passive: false });
     return () => document.removeEventListener('touchmove', prevent);
