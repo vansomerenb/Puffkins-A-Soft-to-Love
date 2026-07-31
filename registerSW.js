@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/Puffkins-A-Soft-to-Love/sw.js', { scope: '/Puffkins-A-Soft-to-Love/' })})}
