@@ -33,7 +33,7 @@ Designed for ages **4–10**: pastel, joyful, calm, and 100% original art/charac
 2. Tap **Share** → **Add to Home Screen**  
 3. Open **Puffkins** from your home screen (full-screen PWA)
 
-Every push to `main` auto-deploys via GitHub Pages (see `.github/workflows/deploy-pages.yml`).
+Live site is served from the `gh-pages` branch (GitHub Pages).
 
 ## Quick start (local)
 
