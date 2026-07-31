@@ -23,7 +23,19 @@ Designed for ages **4–10**: pastel, joyful, calm, and 100% original art/charac
 | **Audio** | Procedural soft music + cute SFX (Web Audio) |
 | **Accessibility** | Mute/volume, color-blind friendly, reduced motion |
 
-## Quick start
+## Play on iPad (live)
+
+**Game URL:** https://vansomerenb.github.io/Puffkins-A-Soft-to-Love/
+
+### Add to Home Screen (feels like an app)
+
+1. Open the link above in **Safari** on iPad  
+2. Tap **Share** → **Add to Home Screen**  
+3. Open **Puffkins** from your home screen (full-screen PWA)
+
+Every push to `main` auto-deploys via GitHub Pages (see `.github/workflows/deploy-pages.yml`).
+
+## Quick start (local)
 
 ```bash
 cd ~/Desktop/Grok-Build-Projects/puffkins
@@ -31,19 +43,16 @@ npm install
 npm run dev
 ```
 
-Open the URL (default `http://localhost:5173`) in **Safari on iPad** or desktop Chrome/Safari.
-
-### Add to iPad Home Screen (PWA)
-
-1. Open the site in Safari  
-2. Share → **Add to Home Screen**  
-3. Launch **Puffkins** full-screen like an app  
+Open `http://localhost:5173` in Safari or Chrome.
 
 Production build:
 
 ```bash
-npm run build
-npm run preview
+# Local preview
+npm run build && npm run preview
+
+# Same flags as GitHub Pages
+GITHUB_PAGES=true npm run build
 ```
 
 ## Controls (touch-first)

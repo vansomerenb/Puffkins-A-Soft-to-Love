@@ -2,7 +2,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// GitHub Pages serves under /Puffkins-A-Soft-to-Love/
+const BASE = process.env.GITHUB_PAGES === 'true' ? '/Puffkins-A-Soft-to-Love/' : '/';
+
 export default defineConfig({
+  base: BASE,
   plugins: [
     react(),
     VitePWA({
@@ -17,7 +21,8 @@ export default defineConfig({
         background_color: '#FFF8F0',
         display: 'standalone',
         orientation: 'any',
-        start_url: '/',
+        start_url: BASE,
+        scope: BASE,
         icons: [
           {
             src: 'favicon.svg',
@@ -40,6 +45,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        navigateFallback: 'index.html',
       },
     }),
   ],
