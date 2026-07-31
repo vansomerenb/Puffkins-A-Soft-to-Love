@@ -117,21 +117,19 @@ export function Onboarding() {
 
           {tutorialStep === 3 && (
             <div className="onboard-demo merge-preview">
-              <PuffkinSprite speciesId="cloudpuff" size={70} />
+              <PuffkinSprite speciesId="blushcloud" size={70} />
               <span className="plus">+</span>
-              <PuffkinSprite speciesId="berrywisp" size={70} />
+              <PuffkinSprite speciesId="mintgleam" size={70} />
               <span className="plus">→</span>
               <span style={{ fontSize: 48 }}>🥚</span>
             </div>
           )}
 
           {tutorialStep === 4 && (
-            <div className="onboard-demo">
-              <PuffkinSprite
-                speciesId="rosemallow"
-                size={110}
-                fashion={{ hat: 'hat-crown', glasses: 'glass-heart', outfit: 'outfit-dress' }}
-              />
+            <div className="onboard-demo onboard-mascot-row">
+              <PuffkinSprite speciesId="nightgleam" size={72} />
+              <PuffkinSprite speciesId="roseshade" size={88} />
+              <PuffkinSprite speciesId="skysoft" size={72} />
             </div>
           )}
 

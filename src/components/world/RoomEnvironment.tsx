@@ -1,10 +1,10 @@
 /**
- * Vibrant interactive themed environments
- * Depth layers, particles, clickable props, soft atmosphere
+ * Themed room environments — real bedroom playroom art + interactive hotspots
  */
 import { motion } from 'framer-motion';
 import type { AreaId } from '../../types/game';
 import { AmbientMotes } from '../ui/AmbientMotes';
+import { ROOM_BACKGROUNDS } from '../../data/rooms';
 
 interface Props {
   areaId: AreaId;
@@ -18,82 +18,104 @@ export function RoomEnvironment({ areaId, onPropInteract, interactive = true }: 
     onPropInteract(id, x, y);
   };
 
-  if (areaId === 'main-room') return <CozyNest onClick={click} />;
+  if (areaId === 'main-room') return <PlayroomBedroom onClick={click} />;
   if (areaId === 'beach') return <PeachBeach onClick={click} />;
   if (areaId === 'garden') return <MagicalGarden onClick={click} />;
   if (areaId === 'toy-shop') return <CandyShop onClick={click} />;
   if (areaId === 'cafe') return <BubbleCafe onClick={click} />;
   if (areaId === 'observatory') return <StarryNight onClick={click} />;
   if (areaId === 'cat-playground') return <CatPlay onClick={click} />;
-  return <CozyNest onClick={click} />;
+  return <PlayroomBedroom onClick={click} />;
 }
 
 type ClickFn = (id: string, x: number, y: number) => void;
 
-function CozyNest({ onClick }: { onClick: ClickFn }) {
+/** Kids' bedroom / playroom — painted background + grounded hotspots */
+function PlayroomBedroom({ onClick }: { onClick: ClickFn }) {
   return (
-    <div className="env env-cozy">
-      <div className="env-sky cozy-sky" />
-      <div className="env-wall cozy-wall" />
-      <div className="env-floor cozy-floor" />
-      <div className="env-depth-shade" />
+    <div className="env env-playroom">
+      <img
+        className="env-bg-art"
+        src={ROOM_BACKGROUNDS['main-room']}
+        alt=""
+        draggable={false}
+      />
+      {/* Soft vignette so pets read on the floor */}
+      <div className="env-playroom-floor-wash" />
+      <div className="env-playroom-top-shade" />
 
-      {/* Window with soft light rays */}
+      {/* Interactive furniture hotspots (invisible hit areas over painted scene) */}
       <button
         type="button"
-        className="env-prop env-window"
-        onClick={(e) => {
-          e.stopPropagation();
-          onClick('window', 80, 20);
-        }}
+        className="env-hotspot hs-window"
         aria-label="Window"
-      >
-        <div className="window-frame">
-          <div className="window-pane" />
-          <span className="window-sun">☀️</span>
-        </div>
-        <div className="light-rays" />
-      </button>
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick('window', 55, 22);
+        }}
+      />
+      <button
+        type="button"
+        className="env-hotspot hs-bed"
+        aria-label="Bed"
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick('teddy', 22, 55);
+        }}
+      />
+      <button
+        type="button"
+        className="env-hotspot hs-shelf"
+        aria-label="Toy shelf"
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick('gift', 82, 48);
+        }}
+      />
+      <button
+        type="button"
+        className="env-hotspot hs-lamp"
+        aria-label="Lamp"
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick('star', 42, 42);
+        }}
+      />
+      <button
+        type="button"
+        className="env-hotspot hs-beanbag"
+        aria-label="Beanbag"
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick('plant', 88, 72);
+        }}
+      />
+      <button
+        type="button"
+        className="env-hotspot hs-basket"
+        aria-label="Toy basket"
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick('yarn', 10, 72);
+        }}
+      />
+      <button
+        type="button"
+        className="env-hotspot hs-rug"
+        aria-label="Rug"
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick('flower', 55, 78);
+        }}
+      />
 
-      <div className="env-prop env-shelf">📚🧸🎀</div>
+      {/* Gentle floating dust in sunbeam */}
+      <AmbientMotes count={8} />
       <motion.div
-        className="env-prop env-lamp"
-        animate={{ filter: ['drop-shadow(0 0 6px rgba(255,220,100,0.4))', 'drop-shadow(0 0 16px rgba(255,220,100,0.85))', 'drop-shadow(0 0 6px rgba(255,220,100,0.4))'] }}
-        transition={{ duration: 3.2, repeat: Infinity }}
-      >
-        💡
-      </motion.div>
-
-      <motion.button
-        type="button"
-        className="env-prop env-plant left"
-        animate={{ rotate: [-3, 4, -3] }}
-        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-        onClick={(e) => {
-          e.stopPropagation();
-          onClick('plant', 8, 55);
-        }}
-      >
-        🪴
-      </motion.button>
-      <motion.button
-        type="button"
-        className="env-prop env-plant right"
-        animate={{ rotate: [3, -4, 3] }}
-        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        onClick={(e) => {
-          e.stopPropagation();
-          onClick('flower', 92, 52);
-        }}
-      >
-        🌸
-      </motion.button>
-
-      <div className="env-rug" />
-      <div className="env-prop env-cushion">🪑</div>
-      <div className="env-prop env-pillow">☁️</div>
-      <div className="env-prop env-bed">🛏️</div>
-      <AmbientMotes count={12} />
+        className="env-sun-sparkle"
+        animate={{ opacity: [0.25, 0.55, 0.25] }}
+        transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+      />
     </div>
   );
 }
@@ -125,7 +147,6 @@ function PeachBeach({ onClick }: { onClick: ClickFn }) {
       <button type="button" className="env-prop beach-shell" onClick={(e) => { e.stopPropagation(); onClick('shell', 20, 70); }}>🐚</button>
       <button type="button" className="env-prop beach-umbrella" onClick={(e) => { e.stopPropagation(); onClick('umbrella', 70, 55); }}>⛱️</button>
       <div className="env-prop beach-palm">🌴</div>
-      {/* Floating bubbles */}
       {[...Array(6)].map((_, i) => (
         <motion.div
           key={i}
@@ -172,7 +193,6 @@ function MagicalGarden({ onClick }: { onClick: ClickFn }) {
       <button type="button" className="env-prop garden-tree" onClick={(e) => { e.stopPropagation(); onClick('tree', 15, 45); }}>🌳</button>
       <button type="button" className="env-prop garden-mushroom" onClick={(e) => { e.stopPropagation(); onClick('mushroom', 78, 65); }}>🍄</button>
       <div className="env-prop garden-fence">🌿</div>
-      {/* Sparkle petals */}
       {[...Array(8)].map((_, i) => (
         <motion.span
           key={i}
@@ -198,22 +218,8 @@ function CandyShop({ onClick }: { onClick: ClickFn }) {
       <button type="button" className="env-prop candy-gift" onClick={(e) => { e.stopPropagation(); onClick('gift', 25, 40); }}>🎁</button>
       <button type="button" className="env-prop candy-teddy" onClick={(e) => { e.stopPropagation(); onClick('teddy', 70, 50); }}>🧸</button>
       <div className="env-prop candy-carousel">🎠</div>
-      <div className="env-prop candy-lolli">🍭</div>
-      <div className="env-prop candy-balloon">🎈</div>
-      {[...Array(10)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="env-confetti-bit"
-          style={{
-            left: `${8 + i * 9}%`,
-            top: `${10 + (i % 5) * 8}%`,
-            background: ['#FF9AA2', '#A8E6CF', '#FFE566', '#C9A0DC', '#8FD3F4'][i % 5],
-          }}
-          animate={{ y: [0, 12, 0], rotate: [0, 40, 0] }}
-          transition={{ duration: 2 + (i % 3), repeat: Infinity, delay: i * 0.2 }}
-        />
-      ))}
-      <AmbientMotes count={8} />
+      <div className="env-prop candy-lollipop">🍭</div>
+      <AmbientMotes count={10} />
     </div>
   );
 }
@@ -223,32 +229,10 @@ function BubbleCafe({ onClick }: { onClick: ClickFn }) {
     <div className="env env-cafe">
       <div className="env-sky cafe-sky" />
       <div className="env-floor cafe-floor" />
-      <div className="cafe-counter" />
-      <button type="button" className="env-prop cafe-tea" onClick={(e) => { e.stopPropagation(); onClick('tea', 40, 45); }}>🧋</button>
-      <button type="button" className="env-prop cafe-cake" onClick={(e) => { e.stopPropagation(); onClick('cake', 65, 48); }}>🍰</button>
-      <div className="env-prop cafe-menu">📋</div>
-      <div className="env-prop cafe-plant">🪴</div>
-      {/* Steam puffs */}
-      {[...Array(5)].map((_, i) => (
-        <motion.div
-          key={i}
-          className="env-steam"
-          style={{ left: `${35 + i * 6}%`, bottom: '48%' }}
-          animate={{ y: [0, -40], opacity: [0.5, 0], scale: [0.6, 1.4] }}
-          transition={{ duration: 2.5, repeat: Infinity, delay: i * 0.45 }}
-        />
-      ))}
-      {/* Floating boba bubbles */}
-      {[...Array(7)].map((_, i) => (
-        <motion.div
-          key={`b${i}`}
-          className="env-boba"
-          style={{ left: `${15 + i * 12}%`, bottom: `${20 + (i % 3) * 10}%` }}
-          animate={{ y: [0, -25, 0] }}
-          transition={{ duration: 3 + i * 0.3, repeat: Infinity }}
-        />
-      ))}
-      <AmbientMotes count={6} />
+      <button type="button" className="env-prop cafe-tea" onClick={(e) => { e.stopPropagation(); onClick('tea', 40, 50); }}>🧋</button>
+      <button type="button" className="env-prop cafe-cake" onClick={(e) => { e.stopPropagation(); onClick('cake', 65, 55); }}>🍰</button>
+      <div className="env-prop cafe-table">🪑</div>
+      <AmbientMotes count={8} />
     </div>
   );
 }
@@ -257,64 +241,30 @@ function StarryNight({ onClick }: { onClick: ClickFn }) {
   return (
     <div className="env env-night">
       <div className="env-sky night-sky" />
-      <div className="night-horizon" />
       <div className="env-floor night-floor" />
       <motion.button
         type="button"
         className="env-prop night-moon"
-        animate={{ scale: [1, 1.04, 1] }}
+        animate={{ y: [0, -6, 0] }}
         transition={{ duration: 5, repeat: Infinity }}
-        onClick={(e) => { e.stopPropagation(); onClick('moon', 78, 15); }}
+        onClick={(e) => { e.stopPropagation(); onClick('moon', 80, 15); }}
       >
         🌙
       </motion.button>
-      <button type="button" className="env-prop night-scope" onClick={(e) => { e.stopPropagation(); onClick('scope', 30, 55); }}>🔭</button>
-      {[...Array(20)].map((_, i) => (
-        <motion.span
-          key={i}
-          className="env-star"
-          style={{
-            left: `${5 + (i * 13) % 90}%`,
-            top: `${5 + (i * 17) % 50}%`,
-            fontSize: 8 + (i % 4) * 5,
-          }}
-          animate={{ opacity: [0.25, 1, 0.25], scale: [0.85, 1.2, 0.85] }}
-          transition={{ duration: 1.2 + (i % 5) * 0.4, repeat: Infinity }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onClick('star', 50, 20);
-          }}
-        >
-          ✨
-        </motion.span>
-      ))}
-      {/* Shooting star */}
-      <motion.div
-        className="shooting-star"
-        animate={{ x: ['-10%', '120%'], y: ['10%', '40%'], opacity: [0, 1, 0] }}
-        transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 5 }}
-      />
-      <AmbientMotes count={4} />
+      <button type="button" className="env-prop night-scope" onClick={(e) => { e.stopPropagation(); onClick('scope', 30, 50); }}>🔭</button>
+      <button type="button" className="env-prop night-star" onClick={(e) => { e.stopPropagation(); onClick('star', 50, 20); }}>⭐</button>
+      <AmbientMotes count={14} />
     </div>
   );
 }
 
 function CatPlay({ onClick }: { onClick: ClickFn }) {
   return (
-    <div className="env env-play">
-      <div className="env-sky play-sky" />
-      <div className="env-floor play-floor" />
-      <button type="button" className="env-prop play-tower" onClick={(e) => { e.stopPropagation(); onClick('tower', 75, 40); }}>🗼</button>
-      <button type="button" className="env-prop play-yarn" onClick={(e) => { e.stopPropagation(); onClick('yarn', 25, 60); }}>🧶</button>
-      <div className="env-prop play-mouse">🐭</div>
-      <div className="env-prop play-cushion">🟪</div>
-      <motion.div
-        className="env-prop play-feather"
-        animate={{ rotate: [-10, 15, -10], y: [0, -8, 0] }}
-        transition={{ duration: 2, repeat: Infinity }}
-      >
-        🪶
-      </motion.div>
+    <div className="env env-catplay">
+      <div className="env-sky cat-sky" />
+      <div className="env-floor cat-floor" />
+      <button type="button" className="env-prop cat-tower" onClick={(e) => { e.stopPropagation(); onClick('tower', 50, 45); }}>🗼</button>
+      <button type="button" className="env-prop cat-yarn" onClick={(e) => { e.stopPropagation(); onClick('yarn', 70, 65); }}>🧶</button>
       <AmbientMotes count={8} />
     </div>
   );

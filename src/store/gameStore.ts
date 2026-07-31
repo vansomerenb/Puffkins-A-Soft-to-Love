@@ -164,6 +164,13 @@ export const useGameStore = create<Store>((set, get) => ({
         };
       }),
     }));
+    // Celebrate premium art upgrade when pets now use 3D portraits
+    const hasPortraitPet = get().pets.some((p) => Boolean(getSpecies(p.speciesId).portrait));
+    if (hasPortraitPet && loaded.onboardingComplete) {
+      set({ toast: '✨ Premium Puffkins unlocked! Your pals got a makeover.' });
+    }
+    // Persist migrated mascot species so reload stays upgraded
+    get().persist();
     // Daily reward prompt
     if (loaded.daily.lastClaimDate !== todayKey() && loaded.onboardingComplete) {
       set({ showDaily: true });
@@ -282,7 +289,16 @@ export const useGameStore = create<Store>((set, get) => ({
   selectPet: (id) => set({ selectedPetId: id }),
 
   addStarterEgg: () => {
-    const egg = createStarterEgg(Math.random() < 0.7 ? 'cloudpuff' : undefined);
+    const mascotStarters = [
+      'blushcloud',
+      'mintgleam',
+      'skysoft',
+      'nightgleam',
+      'roseshade',
+    ] as const;
+    const starterId =
+      mascotStarters[Math.floor(Math.random() * mascotStarters.length)];
+    const egg = createStarterEgg(starterId);
     set((s) => ({ eggs: [...s.eggs, egg] }));
     audio.play('pop');
     get().persist();
@@ -323,8 +339,8 @@ export const useGameStore = create<Store>((set, get) => ({
       companionId: species.companionId,
       hatchProgress: 100,
       growthPoints: 0,
-      x: egg.x || 40 + Math.random() * 20,
-      y: egg.y || 55 + Math.random() * 15,
+      x: egg.x || 30 + Math.random() * 40,
+      y: egg.y && egg.y >= 52 ? egg.y : 62 + Math.random() * 16,
       facing: 1,
       bornAt: Date.now(),
       lastCaredAt: Date.now(),
@@ -529,8 +545,9 @@ export const useGameStore = create<Store>((set, get) => ({
   },
 
   movePet: (petId, x, y) => {
-    const cx = clamp(x, 6, 94);
-    const cy = clamp(y, 36, 90);
+    // Keep pets on the painted bedroom floor (not floating mid-wall)
+    const cx = clamp(x, 12, 90);
+    const cy = clamp(y, 52, 90);
     set((s) => ({
       pets: s.pets.map((p) => {
         if (p.instanceId !== petId) return p;
@@ -716,9 +733,20 @@ export const useGameStore = create<Store>((set, get) => ({
     let toast = '';
     let bigWin = false;
     if (roll < 0.18) {
-      const egg = createStarterEgg();
+      const mascotEggs = [
+        'blushcloud',
+        'mintgleam',
+        'skysoft',
+        'nightgleam',
+        'roseshade',
+      ] as const;
+      const speciesId =
+        Math.random() < 0.45
+          ? mascotEggs[Math.floor(Math.random() * mascotEggs.length)]
+          : undefined;
+      const egg = createStarterEgg(speciesId);
       set((s) => ({ eggs: [...s.eggs, egg] }));
-      toast = 'Mystery egg! 🥚';
+      toast = speciesId ? `Mascot egg! ✨🥚` : 'Mystery egg! 🥚';
       bigWin = true;
     } else if (roll < 0.42) {
       set((s) => ({ stars: s.stars + 1 }));

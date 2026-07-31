@@ -65,8 +65,8 @@ export function createStarterEgg(speciesId?: string): EggInstance {
     color: eggColorForSpecies(species),
     pattern: Math.floor(Math.random() * 4),
     hatchProgress: 0,
-    x: 40 + Math.random() * 20,
-    y: 50 + Math.random() * 15,
+    x: 30 + Math.random() * 40,
+    y: 62 + Math.random() * 18,
     fromMerge: false,
   };
 }

@@ -132,6 +132,8 @@ export interface PuffkinSpecies {
   /** Optional belly / muzzle patch color */
   bellyColor?: string;
   markingColor?: string;
+  /** Premium 3D portrait path (public URL). When set, sprites use this art. */
+  portrait?: string;
 }
 
 /** Live instance owned by the player */

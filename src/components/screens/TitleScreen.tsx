@@ -2,6 +2,9 @@ import { motion } from 'framer-motion';
 import { useGameStore } from '../../store/gameStore';
 import { audio } from '../../systems/audio';
 import { PuffkinSprite } from '../pet/PuffkinSprite';
+import { MASCOT_SPECIES_IDS } from '../../data/puffkins';
+
+const TITLE_MASCOTS = [...MASCOT_SPECIES_IDS];
 
 export function TitleScreen() {
   const setScreen = useGameStore((s) => s.setScreen);
@@ -50,25 +53,15 @@ export function TitleScreen() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.15, type: 'spring', stiffness: 200 }}
       >
-        <div className="title-pets">
-          <PuffkinSprite speciesId="cloudpuff" size={96} bounce />
-          <PuffkinSprite
-            speciesId="berrywisp"
-            size={118}
-            bounce
-            fashion={{
-              hat: 'hat-bow',
-              blush: 'blush-rosy',
-              eyeshadow: 'shadow-pink',
-              lipstick: 'lip-rose',
-            }}
-          />
-          <PuffkinSprite
-            speciesId="honeydrop"
-            size={96}
-            bounce
-            fashion={{ hat: 'hat-flower', eyeliner: 'liner-cat' }}
-          />
+        <div className="title-pets title-pets-mascots">
+          {TITLE_MASCOTS.map((id, i) => (
+            <PuffkinSprite
+              key={id}
+              speciesId={id}
+              size={i === 2 ? 112 : 86}
+              bounce
+            />
+          ))}
         </div>
         <h1 className="logo-title big">Puffkins</h1>
         <p className="logo-tagline big">A Soft to Love</p>

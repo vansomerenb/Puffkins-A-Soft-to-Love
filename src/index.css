@@ -469,6 +469,21 @@ body,
   margin-bottom: 0.35rem;
   filter: drop-shadow(0 12px 24px rgba(160, 100, 160, 0.2));
 }
+.title-pets-mascots {
+  gap: 0;
+  max-width: min(100%, 420px);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.title-pets-mascots .puffkin-sprite {
+  margin: 0 -6px;
+}
+.onboard-mascot-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.25rem;
+}
 .title-sub {
   color: var(--ink-soft);
   font-weight: 700;
@@ -960,6 +975,236 @@ body,
   filter:
     drop-shadow(0 12px 20px rgba(100, 60, 130, 0.2))
     drop-shadow(0 2px 0 rgba(255, 255, 255, 0.35));
+}
+/* —— Free-standing plush cutouts (no boxed photo frames) —— */
+.puffkin-sprite.has-portrait,
+.puffkin-sprite.free-cutout,
+.live-plush {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  filter: none;
+}
+.puffkin-portrait,
+.free-plush-img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  /* Alpha-aware shadow follows the plush silhouette, not a rectangle */
+  filter: drop-shadow(0 14px 10px rgba(40, 20, 50, 0.32));
+}
+.live-plush {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+/* Contact oval on the floor — sells "sitting on the room" */
+.plush-shadow {
+  position: absolute;
+  bottom: 1%;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    rgba(40, 22, 40, 0.42) 0%,
+    rgba(40, 22, 40, 0.18) 45%,
+    transparent 72%
+  );
+  z-index: 0;
+  pointer-events: none;
+  animation-name: plush-shadow-idle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.plush-shadow.walk {
+  animation-name: plush-shadow-walk;
+}
+@keyframes plush-shadow-idle {
+  0%, 100% { transform: scale(1, 1); opacity: 0.65; }
+  50% { transform: scale(0.86, 0.9); opacity: 0.42; }
+}
+@keyframes plush-shadow-walk {
+  0%, 100% { transform: scale(1.08, 1); opacity: 0.55; }
+  50% { transform: scale(0.68, 0.82); opacity: 0.25; }
+}
+.plush-facing {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: transparent;
+  overflow: visible;
+}
+.plush-puppet {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  background: transparent;
+  overflow: visible;
+}
+.plush-puppet.is-idle:not(.no-motion) {
+  animation-name: plush-idle-breathe;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.plush-puppet.is-stand:not(.no-motion) {
+  animation-name: plush-stand-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.plush-puppet.is-walk:not(.no-motion) {
+  /* Frame swap does the walk; light bounce keeps feet lively */
+  animation-name: plush-walk-step;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+/* Soft stuffed-animal breathing while sitting */
+@keyframes plush-idle-breathe {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-3%) scale(1.025, 0.98) rotate(-1.2deg);
+  }
+  70% {
+    transform: translateY(-1.5%) scale(1.01, 0.99) rotate(1deg);
+  }
+}
+/* Standing wave / sway with arm pose art */
+@keyframes plush-stand-sway {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-4%) rotate(2.5deg) scale(1.02, 0.98);
+  }
+}
+/* Step bounce synced with walk frame rate (~5fps) */
+@keyframes plush-walk-step {
+  0%, 100% {
+    transform: translateY(0) scale(1.02, 0.98);
+  }
+  50% {
+    transform: translateY(-8%) scale(0.98, 1.03);
+  }
+}
+/* Smooth crossfade-ish when image src swaps */
+.free-plush-img {
+  transition: opacity 0.05s linear;
+}
+.plush-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 70%;
+  background: transparent;
+  overflow: visible;
+  transition: filter 0.3s ease;
+}
+/* Soft selection halo (silhouette glow — never a square ring) */
+.plush-select-glow {
+  position: absolute;
+  inset: 8% 6% 4%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse at 50% 70%,
+    rgba(255, 150, 190, 0.35) 0%,
+    rgba(255, 180, 220, 0.12) 45%,
+    transparent 70%
+  );
+  animation: select-pulse 1.6s ease-in-out infinite;
+}
+@keyframes select-pulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+/* Hide old hard select ring on free cutouts */
+.live-plush .select-ring {
+  display: none !important;
+}
+.puffkin-name.free-name {
+  margin-top: 2px;
+  z-index: 6;
+}
+.plush-eyelids {
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  top: 26%;
+  height: 16%;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.05s linear;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 8, 20, 0.5) 0%,
+    rgba(15, 8, 20, 0.12) 75%,
+    transparent 100%
+  );
+  border-radius: 45% 45% 20% 20%;
+  mix-blend-mode: multiply;
+}
+.plush-eyelids.closed {
+  opacity: 0.8;
+}
+.plush-eyelids.drowsy {
+  opacity: 0.5;
+  height: 20%;
+  top: 24%;
+}
+.plush-cheeks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46%;
+  height: 14%;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 16% 65% at 28% 50%, rgba(255, 110, 145, 0.32), transparent 70%),
+    radial-gradient(ellipse 16% 65% at 72% 50%, rgba(255, 110, 145, 0.32), transparent 70%);
+}
+.plush-gesture {
+  position: absolute;
+  top: 0;
+  right: 2%;
+  font-size: 1.2rem;
+  z-index: 5;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  animation: gesture-pop 1.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes gesture-pop {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.9; }
+  50% { transform: translateY(-8px) scale(1.14); opacity: 1; }
+}
+.entity-walking .plush-gesture {
+  display: none;
+}
+/* Entity wrapper must not paint a box either */
+.explore-entity {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.explore-entity.entity-walking,
+.explore-entity.entity-idle {
+  filter: none;
 }
 .puffkin-sprite.is-moving {
   filter: drop-shadow(0 6px 10px rgba(100, 60, 130, 0.18));
@@ -1988,9 +2233,12 @@ body,
 }
 .explore-world {
   position: absolute;
-  inset: 0;
+  /* Sized larger than viewport via inline style (worldScale);
+     zoom-out reveals more of the painted room; never letterboxes empty space. */
   transform-origin: center center;
   will-change: transform;
+  overflow: hidden;
+  background: #f6c8a8;
 }
 .explore-floor-hint {
   position: absolute;
@@ -2071,7 +2319,8 @@ body,
   pointer-events: none;
 }
 .env .env-prop,
-.env button.env-prop {
+.env button.env-prop,
+.env button.env-hotspot {
   pointer-events: auto;
   background: none;
   border: none;
@@ -2095,99 +2344,88 @@ body,
   z-index: 1;
 }
 
-/* Cozy nest */
-.env-cozy .cozy-sky {
-  position: absolute;
-  inset: 0 0 45% 0;
-  background: linear-gradient(180deg, #ffd6e8 0%, #ffeaf3 55%, #e8f4ff 100%);
+/* —— Painted playroom / bedroom (main room) —— */
+.env-playroom {
+  background: #f6e4d4;
 }
-.env-cozy .cozy-wall {
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 48%;
-  background:
-    linear-gradient(180deg, #ffcfe4 0%, #ffe8f2 70%, transparent 100%);
-}
-.env-cozy .cozy-floor {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  height: 52%;
-  background:
-    linear-gradient(180deg, transparent 0%, #f8e6d4 12%, #f0d8c0 100%);
-  border-radius: 50% 50% 0 0 / 14% 14% 0 0;
-}
-.env-window {
-  top: 5%;
-  right: 6%;
-  width: 96px;
-  height: 96px;
-}
-.window-frame {
-  width: 100%;
-  height: 100%;
-  border-radius: 18px;
-  border: 5px solid #fff;
-  background: linear-gradient(160deg, #b8e8ff, #e8f8ff);
-  box-shadow: var(--shadow-md), inset 0 0 24px rgba(255, 255, 255, 0.55);
-  position: relative;
-  overflow: hidden;
-}
-.window-pane {
+.env-bg-art {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, transparent 48%, rgba(255,255,255,0.55) 48%, rgba(255,255,255,0.55) 52%, transparent 52%),
-    linear-gradient(0deg, transparent 48%, rgba(255,255,255,0.55) 48%, rgba(255,255,255,0.55) 52%, transparent 52%);
-}
-.window-sun {
-  position: absolute;
-  top: 12%;
-  right: 14%;
-  font-size: 1.5rem;
-}
-.light-rays {
-  position: absolute;
-  top: 100%;
-  left: 20%;
-  width: 80px;
-  height: 120px;
-  background: linear-gradient(180deg, rgba(255, 250, 200, 0.45), transparent);
-  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
   pointer-events: none;
-  opacity: 0.7;
-  animation: ray-pulse 4s ease-in-out infinite;
+  user-select: none;
+  z-index: 0;
+  /* Punchier, more vibrant room art */
+  filter: saturate(1.18) contrast(1.05) brightness(1.03);
 }
-@keyframes ray-pulse {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.75; }
-}
-.env-shelf {
-  top: 9%;
-  left: 5%;
-  font-size: 1.45rem;
-  background: rgba(255, 255, 255, 0.75);
-  padding: 0.35rem 0.65rem;
-  border-radius: 12px;
-  border: 2px solid white;
-  box-shadow: var(--shadow-sm);
-}
-.env-lamp { top: 7%; left: 42%; font-size: 1.9rem; }
-.env-plant.left { bottom: 28%; left: 3%; font-size: 2.7rem; transform-origin: bottom center; }
-.env-plant.right { bottom: 30%; right: 4%; font-size: 2.3rem; transform-origin: bottom center; }
-.env-rug {
+.env-playroom-floor-wash {
   position: absolute;
-  bottom: 12%;
-  left: 12%;
-  right: 12%;
-  height: 110px;
-  background: radial-gradient(ellipse, rgba(255, 160, 190, 0.5) 0%, rgba(220, 180, 255, 0.28) 45%, transparent 70%);
-  border-radius: 50%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48%;
   z-index: 1;
   pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(255, 245, 235, 0.08) 40%, rgba(180, 130, 100, 0.06) 100%);
 }
-.env-cushion { bottom: 20%; right: 16%; font-size: 2rem; }
-.env-pillow { bottom: 22%; left: 18%; font-size: 1.6rem; }
-.env-bed { bottom: 26%; left: 38%; font-size: 2.2rem; opacity: 0.9; }
+.env-playroom-top-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 50% at 55% 28%, rgba(255, 245, 200, 0.18), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 35%);
+}
+.env-sun-sparkle {
+  position: absolute;
+  top: 18%;
+  left: 42%;
+  width: 28%;
+  height: 40%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 250, 210, 0.35), transparent 70%);
+  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+}
+/* Invisible interactive furniture zones over the painting */
+.env-hotspot {
+  position: absolute;
+  z-index: 3;
+  border-radius: 16px !important;
+  filter: none !important;
+  background: transparent !important;
+}
+.env-hotspot:hover,
+.env-hotspot:focus-visible {
+  outline: 2px solid rgba(255, 160, 190, 0.55);
+  outline-offset: 2px;
+  background: rgba(255, 200, 220, 0.12) !important;
+}
+.hs-window { top: 6%; left: 42%; width: 22%; height: 28%; }
+.hs-bed { top: 38%; left: 8%; width: 28%; height: 32%; }
+.hs-shelf { top: 22%; right: 4%; width: 18%; height: 42%; }
+.hs-lamp { top: 34%; left: 36%; width: 10%; height: 18%; }
+.hs-beanbag { bottom: 10%; right: 6%; width: 16%; height: 22%; }
+.hs-basket { bottom: 12%; left: 2%; width: 14%; height: 20%; }
+.hs-rug { bottom: 8%; left: 32%; width: 36%; height: 22%; border-radius: 50% !important; }
+
+.explore-floor-hint {
+  /* Soft walkable floor highlight on rug/boards */
+  bottom: 4% !important;
+  height: 48% !important;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.06), transparent 72%) !important;
+}
+.explore-entity.entity-walking {
+  filter: drop-shadow(0 6px 8px rgba(80, 40, 60, 0.18));
+}
+.explore-entity.entity-idle {
+  filter: drop-shadow(0 10px 14px rgba(80, 40, 60, 0.16));
+}
 
 /* Beach */
 .env-beach .beach-sky {

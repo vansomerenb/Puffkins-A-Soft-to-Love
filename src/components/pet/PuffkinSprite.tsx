@@ -8,6 +8,12 @@ import { useMemo, useId, useState, useRef } from 'react';
 import type { FashionLoadout, GrowthStage } from '../../types/game';
 import { getSpecies, getCompanion } from '../../data/puffkins';
 import { getFashionItem } from '../../data/items';
+import {
+  PORTRAITS,
+  SPECIES_PORTRAIT_MAP,
+  getPoseSet,
+  pickWalkFrame,
+} from '../../data/portraits';
 
 interface Props {
   speciesId: string;
@@ -151,42 +157,224 @@ export function PuffkinSprite({
   // Walk bounce override
   const walkY = moving ? Math.abs(Math.sin(t * 10)) * -6 : 0;
 
+  const shellProps = {
+    className: `puffkin-sprite premium ${species.portrait ? 'has-portrait' : ''} ${className} ${selected ? 'selected' : ''} ${moving ? 'is-moving' : ''}`,
+    style: {
+      width: size,
+      height: size * 1.22,
+      position: 'relative' as const,
+      cursor: onClick ? ('pointer' as const) : ('default' as const),
+      transform: `scaleX(${facing})`,
+    },
+    onClick,
+    animate: celebrate
+      ? { scale: [1, 1.18, 1], rotate: [0, -8, 8, 0] }
+      : bounce && !reducedMotion
+        ? {
+            y: moving ? undefined : [0, -5 - breath * 3, 0],
+          }
+        : {},
+    transition: celebrate
+      ? { duration: 0.55 }
+      : bounce && !reducedMotion
+        ? {
+            y: {
+              duration: bounceDur,
+              repeat: Infinity,
+              ease: 'easeInOut' as const,
+              delay: bouncePhase * 0.1,
+            },
+          }
+        : {},
+    whileTap: onClick ? { scale: 0.92, scaleY: 0.9, scaleX: 1.05 * facing } : undefined,
+  };
+
+  /* Premium multi-pose plush: sit / stand / walk with arm swing frames */
+  const poseSet = getPoseSet(speciesId);
+  const portraitSrc =
+    species.portrait ??
+    (SPECIES_PORTRAIT_MAP[speciesId]
+      ? PORTRAITS[SPECIES_PORTRAIT_MAP[speciesId]]
+      : undefined);
+
+  if ((poseSet || portraitSrc) && stage !== 'egg') {
+    const portraitScale = stage === 'baby' ? 0.78 : 1;
+    const w = size * portraitScale;
+    const isUpright = Boolean(moving || selected || celebrate);
+    const h = size * portraitScale * (isUpright ? 1.22 : 1.1);
+    const blinkPhase = (t + blinkSeed) % blinkSeed;
+    const lidsClosed =
+      !reducedMotion && mood !== 'sleepy'
+        ? blinkPhase > blinkSeed - 0.16
+        : mood === 'sleepy';
+    const lookSwing = reducedMotion ? 0 : Math.sin(t * 0.55 + bouncePhase) * 3;
+
+    let poseKey: 'sit' | 'stand' | 'walk1' | 'walk2' = 'sit';
+    if (moving && poseSet) {
+      poseKey = pickWalkFrame(t, bouncePhase);
+    } else if (celebrate && poseSet) {
+      poseKey = 'stand';
+    } else if (selected && poseSet && mood !== 'sleepy') {
+      poseKey = 'stand';
+    } else if (mood === 'happy' && poseSet && !reducedMotion) {
+      const cycle = (t + bouncePhase) % 6;
+      poseKey = cycle > 4.2 ? 'stand' : 'sit';
+    } else if (mood === 'sleepy') {
+      poseKey = 'sit';
+    }
+
+    const frameSrc = poseSet ? poseSet[poseKey] : (portraitSrc as string);
+
+    const gestureEmoji =
+      mood === 'sad'
+        ? '💧'
+        : mood === 'sleepy'
+          ? '💤'
+          : mood === 'happy'
+            ? selected
+              ? '💕'
+              : '✨'
+            : null;
+    const showGesture =
+      !reducedMotion &&
+      !moving &&
+      (selected || mood !== 'neutral') &&
+      Math.sin(t * 0.7 + bouncePhase) > 0.35;
+
+    const baseShadow = 'drop-shadow(0 14px 10px rgba(40, 20, 50, 0.32))';
+    const moodFilter =
+      mood === 'sad'
+        ? `${baseShadow} saturate(0.82) brightness(0.95)`
+        : mood === 'sleepy'
+          ? `${baseShadow} saturate(0.9) brightness(0.97)`
+          : mood === 'happy'
+            ? `${baseShadow} saturate(1.06) brightness(1.04)`
+            : baseShadow;
+
+    const puppetClass = moving
+      ? 'is-walk'
+      : poseKey === 'stand'
+        ? 'is-stand'
+        : 'is-idle';
+
+    return (
+      <motion.div
+        className={`puffkin-sprite premium has-portrait live-plush free-cutout pose-${poseKey} ${className} ${selected ? 'selected' : ''} ${moving ? 'is-moving' : ''} mood-${mood}`}
+        style={{
+          width: w,
+          height: h * 1.05,
+          position: 'relative',
+          cursor: onClick ? 'pointer' : 'default',
+          background: 'transparent',
+          overflow: 'visible',
+        }}
+        onClick={onClick}
+        animate={
+          celebrate
+            ? { scale: [1, 1.18, 1], rotate: [0, -12, 12, 0] }
+            : {}
+        }
+        transition={celebrate ? { duration: 0.6 } : {}}
+        whileTap={onClick ? { scale: 0.93, y: 4 } : undefined}
+      >
+        <div
+          className={`plush-shadow ${moving ? 'walk' : 'idle'}`}
+          style={{
+            width: w * (moving ? 0.48 : 0.58),
+            height: Math.max(10, w * 0.12),
+            animationDuration: reducedMotion ? '0s' : moving ? '0.2s' : `${bounceDur}s`,
+            animationDelay: `${bouncePhase * 0.08}s`,
+          }}
+        />
+
+        <div
+          className="plush-facing"
+          style={{
+            width: w,
+            height: h,
+            transform: `scaleX(${facing}) scale(${scale})`,
+            transformOrigin: '50% 100%',
+          }}
+        >
+          <div
+            className={`plush-puppet ${puppetClass} ${reducedMotion ? 'no-motion' : ''}`}
+            style={{
+              width: '100%',
+              height: '100%',
+              animationDuration: reducedMotion
+                ? '0s'
+                : moving
+                  ? '0.2s'
+                  : poseKey === 'stand'
+                    ? '1.4s'
+                    : `${bounceDur}s`,
+              animationDelay: `${bouncePhase * 0.08}s`,
+            }}
+          >
+            <div
+              className="plush-body"
+              style={{
+                transform: reducedMotion
+                  ? undefined
+                  : `rotate(${lookSwing * (moving ? 0.35 : 1)}deg)`,
+              }}
+            >
+              <img
+                className="puffkin-portrait free-plush-img"
+                src={frameSrc}
+                alt={species.name}
+                draggable={false}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  objectPosition: 'center bottom',
+                  background: 'transparent',
+                  border: 'none',
+                  borderRadius: 0,
+                  filter: moodFilter,
+                }}
+              />
+              <div
+                className={`plush-eyelids ${lidsClosed ? 'closed' : ''} ${mood === 'sleepy' ? 'drowsy' : ''}`}
+                aria-hidden
+              />
+              {(mood === 'happy' || selected) && <div className="plush-cheeks" aria-hidden />}
+            </div>
+          </div>
+        </div>
+
+        {showGesture && gestureEmoji && (
+          <span className="plush-gesture" style={{ transform: `scaleX(${facing})` }}>
+            {gestureEmoji}
+          </span>
+        )}
+
+        {companion && size >= 90 && (
+          <motion.div
+            className="companion companion-bubble"
+            style={{ fontSize: Math.max(14, size * 0.18) }}
+            animate={
+              reducedMotion ? {} : { y: [0, -5, 0], rotate: [-4, 4, -4] }
+            }
+            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            {companion.emoji}
+          </motion.div>
+        )}
+
+        {showName && (
+          <div className="puffkin-name free-name" style={{ transform: `scaleX(${facing})` }}>
+            {name ?? species.name}
+          </div>
+        )}
+        {selected && <div className="plush-select-glow" aria-hidden />}
+      </motion.div>
+    );
+  }
+
   return (
-    <motion.div
-      className={`puffkin-sprite premium ${className} ${selected ? 'selected' : ''} ${moving ? 'is-moving' : ''}`}
-      style={{
-        width: size,
-        height: size * 1.22,
-        position: 'relative',
-        cursor: onClick ? 'pointer' : 'default',
-        transform: `scaleX(${facing})`,
-      }}
-      onClick={onClick}
-      animate={
-        celebrate
-          ? { scale: [1, 1.18, 1], rotate: [0, -8, 8, 0] }
-          : bounce && !reducedMotion
-            ? {
-                y: moving ? undefined : [0, -5 - breath * 3, 0],
-              }
-            : {}
-      }
-      transition={
-        celebrate
-          ? { duration: 0.55 }
-          : bounce && !reducedMotion
-            ? {
-                y: {
-                  duration: bounceDur,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                  delay: bouncePhase * 0.1,
-                },
-              }
-            : {}
-      }
-      whileTap={onClick ? { scale: 0.92, scaleY: 0.9, scaleX: 1.05 * facing } : undefined}
-    >
+    <motion.div {...shellProps}>
       <svg
         viewBox="0 0 100 118"
         width={size}

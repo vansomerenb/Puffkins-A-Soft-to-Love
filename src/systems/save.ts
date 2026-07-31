@@ -1,8 +1,73 @@
 /** Local save / load with versioning */
-import type { GameState } from '../types/game';
+import type { GameState, PuffkinInstance, EggInstance } from '../types/game';
+import { MASCOT_IDS, SPECIES_PORTRAIT_MAP, type MascotId } from '../data/portraits';
+import { getSpecies } from '../data/puffkins';
 
 const SAVE_KEY = 'puffkins-save-v1';
-export const SAVE_VERSION = 1;
+/** v2: upgrade pets/eggs to premium 3D mascot portraits */
+export const SAVE_VERSION = 2;
+
+function resolveMascotId(speciesId: string, index: number): MascotId {
+  if ((MASCOT_IDS as readonly string[]).includes(speciesId)) {
+    return speciesId as MascotId;
+  }
+  return SPECIES_PORTRAIT_MAP[speciesId] ?? MASCOT_IDS[index % MASCOT_IDS.length];
+}
+
+/** One-time (and safe re-run) upgrade so room pets show new 3D art */
+function migrateToPremiumMascots(state: GameState): GameState {
+  let i = 0;
+  const pets: PuffkinInstance[] = (state.pets ?? []).map((p) => {
+    const sp = getSpecies(p.speciesId);
+    if (sp.portrait) return p;
+    const next = resolveMascotId(p.speciesId, i++);
+    const mascot = getSpecies(next);
+    return {
+      ...p,
+      speciesId: next,
+      // Clear SVG-only fashion so the portrait reads cleanly
+      fashion: {},
+      name: p.name && p.name !== getSpecies(p.speciesId).name ? p.name : mascot.name,
+      needs: {
+        hunger: Math.max(p.needs?.hunger ?? 50, 70),
+        happiness: Math.max(p.needs?.happiness ?? 50, 75),
+        energy: Math.max(p.needs?.energy ?? 50, 70),
+      },
+    };
+  });
+
+  const eggs: EggInstance[] = (state.eggs ?? []).map((e, idx) => {
+    const sp = getSpecies(e.speciesId);
+    if (sp.portrait) return e;
+    const next = resolveMascotId(e.speciesId, i + idx);
+    const mascot = getSpecies(next);
+    return {
+      ...e,
+      speciesId: next,
+      color: mascot.baseColor,
+    };
+  });
+
+  // If player has pets but none are mascots yet, force conversion already done above.
+  // Always mark mascot species discovered so Collection Book shows them.
+  const discoveredSpecies = [
+    ...new Set([...(state.discoveredSpecies ?? []), ...MASCOT_IDS]),
+  ];
+
+  // Ensure at least one mascot pet exists after onboarding so the room isn't empty of new art
+  let nextPets = pets;
+  if (state.onboardingComplete && nextPets.length === 0) {
+    // leave empty — they can hatch eggs
+  }
+
+  return {
+    ...state,
+    pets: nextPets,
+    eggs,
+    discoveredSpecies,
+    version: SAVE_VERSION,
+  };
+}
 
 export function createDefaultState(): GameState {
   return {
@@ -11,7 +76,7 @@ export function createDefaultState(): GameState {
     stars: 5,
     pets: [],
     eggs: [],
-    discoveredSpecies: [],
+    discoveredSpecies: [...MASCOT_IDS],
     unlockedAreas: ['main-room'],
     unlockedFashion: [
       'hat-bow',
@@ -79,14 +144,22 @@ export function loadGame(): GameState {
     // Merge with defaults so new fields appear after updates
     const defaults = createDefaultState();
     // Migrate pets: ensure facing + sensible room coords
-    const pets = (parsed.pets ?? []).map((p) => ({
-      ...p,
-      facing: p.facing === -1 || p.facing === 1 ? p.facing : (1 as const),
-      x: typeof p.x === 'number' ? p.x : 40 + Math.random() * 20,
-      y: typeof p.y === 'number' && p.y >= 30 ? p.y : 55 + Math.random() * 20,
-      fashion: p.fashion ?? {},
-    }));
-    return {
+    const pets = (parsed.pets ?? []).map((p) => {
+      // Snap pets onto bedroom floor band (painted room floor ~52–90%)
+      let y = typeof p.y === 'number' ? p.y : 62 + Math.random() * 18;
+      if (y < 52) y = 58 + Math.random() * 20;
+      if (y > 92) y = 88;
+      let x = typeof p.x === 'number' ? p.x : 40 + Math.random() * 20;
+      x = Math.min(90, Math.max(12, x));
+      return {
+        ...p,
+        facing: p.facing === -1 || p.facing === 1 ? p.facing : (1 as const),
+        x,
+        y,
+        fashion: p.fashion ?? {},
+      };
+    });
+    const merged: GameState = {
       ...defaults,
       ...parsed,
       pets,
@@ -99,8 +172,10 @@ export function loadGame(): GameState {
         toys: { ...defaults.inventory.toys, ...parsed.inventory?.toys },
       },
       daily: { ...defaults.daily, ...parsed.daily },
-      version: SAVE_VERSION,
+      version: typeof parsed.version === 'number' ? parsed.version : 1,
     };
+    // Upgrade legacy saves so existing Cloudpuffs etc. become 3D mascots
+    return migrateToPremiumMascots(merged);
   } catch {
     return createDefaultState();
   }

@@ -1,32 +1,43 @@
 /**
- * Soft free-explore camera: pan, pinch/button zoom, gentle limits
- * Designed for iPad touch + desktop wheel
+ * Explore camera: pan + zoom over a LARGER room world.
+ * Zoom-out reveals more of the room; zoom is clamped so the room
+ * always fills the viewport (never empty letterbox around the scene).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface CameraState {
-  x: number; // pan offset px
+  x: number;
   y: number;
   zoom: number;
 }
 
-const MIN_ZOOM = 0.72;
-const MAX_ZOOM = 1.85;
-const DEFAULT_ZOOM = 1;
+/** World is this many times larger than the viewport on each axis */
+export const WORLD_SCALE = 1.9;
+
+/** Default zoom: slightly closer than full-room view */
+const DEFAULT_ZOOM = 1.15;
 
 export function useExploreCamera(opts?: {
-  worldW?: number;
-  worldH?: number;
+  /** Multiplier for world size vs viewport (higher = more room to explore) */
+  worldScale?: number;
   enabled?: boolean;
 }) {
-  const worldW = opts?.worldW ?? 1400;
-  const worldH = opts?.worldH ?? 900;
+  const worldScale = opts?.worldScale ?? WORLD_SCALE;
   const enabled = opts?.enabled ?? true;
 
-  const [cam, setCam] = useState<CameraState>({ x: 0, y: 0, zoom: DEFAULT_ZOOM });
+  // minZoom: entire world just covers the viewport (full room visible)
+  const minZoom = 1 / worldScale;
+  const maxZoom = 2.35;
+
+  const [cam, setCam] = useState<CameraState>({
+    x: 0,
+    y: 0,
+    zoom: DEFAULT_ZOOM,
+  });
   const camRef = useRef(cam);
   camRef.current = cam;
 
+  const viewportSize = useRef({ w: 1, h: 1 });
   const pointers = useRef<Map<number, { x: number; y: number }>>(new Map());
   const lastPinch = useRef<number | null>(null);
   const dragging = useRef(false);
@@ -34,36 +45,46 @@ export function useExploreCamera(opts?: {
   const didPan = useRef(false);
 
   const clampCam = useCallback(
-    (next: CameraState): CameraState => {
-      const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next.zoom));
-      // Soft pan limits scale with zoom (more room when zoomed in)
-      const maxPanX = (worldW * 0.22) * zoom;
-      const maxPanY = (worldH * 0.18) * zoom;
+    (next: CameraState, vw: number, vh: number): CameraState => {
+      const zoom = Math.min(maxZoom, Math.max(minZoom, next.zoom));
+      // World rendered size after scale
+      const worldW = vw * worldScale * zoom;
+      const worldH = vh * worldScale * zoom;
+      // Max pan keeps world edges from leaving the viewport
+      const maxPanX = Math.max(0, (worldW - vw) / 2);
+      const maxPanY = Math.max(0, (worldH - vh) / 2);
       return {
         zoom,
         x: Math.min(maxPanX, Math.max(-maxPanX, next.x)),
         y: Math.min(maxPanY, Math.max(-maxPanY, next.y)),
       };
     },
-    [worldW, worldH],
+    [worldScale, minZoom, maxZoom],
   );
+
+  const measure = useCallback((el: HTMLElement | null) => {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    viewportSize.current = { w: r.width || 1, h: r.height || 1 };
+  }, []);
 
   const setZoom = useCallback(
     (z: number | ((prev: number) => number)) => {
+      const { w, h } = viewportSize.current;
       setCam((c) => {
         const zoom = typeof z === 'function' ? z(c.zoom) : z;
-        return clampCam({ ...c, zoom });
+        return clampCam({ ...c, zoom }, w, h);
       });
     },
     [clampCam],
   );
 
-  const zoomIn = useCallback(() => setZoom((z) => z + 0.15), [setZoom]);
-  const zoomOut = useCallback(() => setZoom((z) => z - 0.15), [setZoom]);
-  const resetCamera = useCallback(
-    () => setCam(clampCam({ x: 0, y: 0, zoom: DEFAULT_ZOOM })),
-    [clampCam],
-  );
+  const zoomIn = useCallback(() => setZoom((z) => z + 0.14), [setZoom]);
+  const zoomOut = useCallback(() => setZoom((z) => z - 0.14), [setZoom]);
+  const resetCamera = useCallback(() => {
+    const { w, h } = viewportSize.current;
+    setCam(clampCam({ x: 0, y: 0, zoom: DEFAULT_ZOOM }, w, h));
+  }, [clampCam]);
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
@@ -89,13 +110,14 @@ export function useExploreCamera(opts?: {
       if (!enabled) return;
       if (!pointers.current.has(e.pointerId)) return;
       pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const { w, h } = viewportSize.current;
 
       if (pointers.current.size === 2 && lastPinch.current) {
         const pts = [...pointers.current.values()];
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         const ratio = dist / lastPinch.current;
         lastPinch.current = dist;
-        setCam((c) => clampCam({ ...c, zoom: c.zoom * ratio }));
+        setCam((c) => clampCam({ ...c, zoom: c.zoom * ratio }, w, h));
         didPan.current = true;
         return;
       }
@@ -105,7 +127,7 @@ export function useExploreCamera(opts?: {
         const dy = e.clientY - lastDrag.current.y;
         if (Math.abs(dx) + Math.abs(dy) > 3) didPan.current = true;
         lastDrag.current = { x: e.clientX, y: e.clientY };
-        setCam((c) => clampCam({ ...c, x: c.x + dx, y: c.y + dy }));
+        setCam((c) => clampCam({ ...c, x: c.x + dx, y: c.y + dy }, w, h));
       }
     },
     [enabled, clampCam],
@@ -117,22 +139,26 @@ export function useExploreCamera(opts?: {
     if (pointers.current.size === 0) dragging.current = false;
   }, []);
 
-  /** Returns true if this was a pan (caller should ignore as floor-tap) */
   const wasPan = useCallback(() => {
     const v = didPan.current;
     didPan.current = false;
     return v;
   }, []);
 
-  // Mouse wheel zoom
+  // Re-clamp when zoom hits limits after resize
+  const reclamp = useCallback(() => {
+    const { w, h } = viewportSize.current;
+    setCam((c) => clampCam(c, w, h));
+  }, [clampCam]);
+
   useEffect(() => {
     if (!enabled) return;
     const onWheel = (e: WheelEvent) => {
-      // only when over explore stage — handled via attach
       if (!(e.target as HTMLElement)?.closest?.('.explore-viewport')) return;
       e.preventDefault();
-      const delta = e.deltaY > 0 ? -0.08 : 0.08;
-      setCam((c) => clampCam({ ...c, zoom: c.zoom + delta }));
+      const delta = e.deltaY > 0 ? -0.09 : 0.09;
+      const { w, h } = viewportSize.current;
+      setCam((c) => clampCam({ ...c, zoom: c.zoom + delta }, w, h));
     };
     window.addEventListener('wheel', onWheel, { passive: false });
     return () => window.removeEventListener('wheel', onWheel);
@@ -148,7 +174,10 @@ export function useExploreCamera(opts?: {
     onPointerMove,
     onPointerUp,
     wasPan,
-    minZoom: MIN_ZOOM,
-    maxZoom: MAX_ZOOM,
+    measure,
+    reclamp,
+    minZoom,
+    maxZoom,
+    worldScale,
   };
 }
